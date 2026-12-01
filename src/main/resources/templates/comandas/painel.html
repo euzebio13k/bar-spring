@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Bar - AdminLTE 4</title>
+
+    <!-- 1. Fontes e Ícones (Bootstrap Icons e FontAwesome via CDN) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- 2. OverlayScrollbars (barra de rolagem do menu lateral) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.10.1/styles/overlayscrollbars.min.css">
+
+    <!-- 3. CSS local do AdminLTE 4 (já inclui Bootstrap 5 compilado) -->
+    <link rel="stylesheet" th:href="@{dist/css/adminlte.min.css}">
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+
+<div class="app-wrapper">
+    <!-- Cabeçalho (Navbar) -->
+    <nav class="app-header navbar navbar-expand bg-body">
+        <div class="container-fluid">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
+                        <i class="bi bi-list"></i>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Menu Lateral (Sidebar) -->
+    <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+        <div class="sidebar-brand">
+            <a th:href="@{/comandas}" class="brand-link">
+                <span class="brand-text fw-light">Sistema Bar</span>
+            </a>
+        </div>
+        <div class="sidebar-wrapper">
+            <nav class="mt-2">
+                <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="menu">
+                    <li class="nav-item">
+                        <a th:href="@{/comandas}" class="nav-link active">
+                            <i class="nav-icon fas fa-beer"></i>
+                            <p>Mesas e Comandas</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a th:href="@{/produtos}" class="nav-link">
+                            <i class="nav-icon fas fa-box"></i>
+                            <p>Produtos</p>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Conteúdo Principal -->
+    <main class="app-main">
+        <!-- Cabeçalho da Página com o Botão "Nova Comanda" -->
+        <div class="app-content-header">
+            <div class="container-fluid">
+                <div class="row align-items-center">
+                    <div class="col-sm-6">
+                        <h3 class="mb-0">Comandas Abertas</h3>
+                    </div>
+                    <div class="col-sm-6 text-sm-end mt-2 mt-sm-0">
+                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalNovaComanda">
+                            <i class="bi bi-plus-circle me-1"></i> Nova Comanda
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Área de Cards das Comandas -->
+        <div class="app-content">
+            <div class="container-fluid">
+                
+                <!-- Mensagem caso não exista nenhuma comanda aberta -->
+                <div class="alert alert-light border text-center" th:if="${#lists.isEmpty(comandasAbertas)}">
+                    <i class="bi bi-info-circle me-1"></i> Nenhuma comanda aberta no momento. Clique em <strong>Nova Comanda</strong> para começar.
+                </div>
+
+                <!-- Grid de Comandas Abertas -->
+                <div class="row">
+                    <div class="col-lg-3 col-6" th:each="comanda : ${comandasAbertas}">
+                        <div class="small-box text-bg-info">
+                            <div class="inner">
+                                <h3 th:text="'R$ ' + ${#numbers.formatDecimal(comanda.valorTotal, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</h3>
+                                <p th:text="${comanda.identificador}">Mesa 01</p>
+                            </div>
+                            <i class="small-box-icon fas fa-beer"></i>
+                            <a th:href="@{/comandas/{id}(id=${comanda.id})}" 
+                               class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">
+                                Gerenciar Pedidos <i class="bi bi-arrow-right-circle"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Bootstrap 5: Abrir Nova Comanda -->
+    <div class="modal fade" id="modalNovaComanda" tabindex="-1" aria-labelledby="modalNovaComandaLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form th:action="@{/comandas/abrir}" method="post">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modalNovaComandaLabel">
+                            <i class="fas fa-beer me-2"></i>Abrir Nova Mesa / Comanda
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="identificador" class="form-label">Identificação da Mesa ou Comanda</label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="identificador" 
+                                   name="identificador" 
+                                   placeholder="Ex: Mesa 01, Balcão, Comanda 15..." 
+                                   required 
+                                   autofocus>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-lg me-1"></i> Abrir Comanda
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts no final do body (sem jQuery!) -->
+<script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.10.1/browser/overlayscrollbars.browser.es6.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js"></script>
+<script th:href="@{dist/js/adminlte.min.js}" th:src="@{/js/adminlte.min.js}"></script>
+</body>
+</html>

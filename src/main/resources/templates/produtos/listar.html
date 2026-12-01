@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produtos e Estoque - Sistema Bar</title>
+
+    <!-- Fontes e Ícones -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.10.1/styles/overlayscrollbars.min.css">
+
+    <!-- CSS do AdminLTE 4 (pasta dist) -->
+    <link rel="stylesheet" th:href="@{/dist/css/adminlte.min.css}">
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+
+<div class="app-wrapper">
+    <!-- Cabeçalho (Navbar) -->
+    <nav class="app-header navbar navbar-expand bg-body">
+        <div class="container-fluid">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
+                        <i class="bi bi-list"></i>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Menu Lateral (Sidebar) -->
+    <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+        <div class="sidebar-brand">
+            <a th:href="@{/comandas}" class="brand-link">
+                <span class="brand-text fw-light">Sistema Bar</span>
+            </a>
+        </div>
+        <div class="sidebar-wrapper">
+            <nav class="mt-2">
+                <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="menu">
+                    <li class="nav-item">
+                        <a th:href="@{/comandas}" class="nav-link">
+                            <i class="nav-icon fas fa-beer"></i>
+                            <p>Mesas e Comandas</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a th:href="@{/produtos}" class="nav-link active">
+                            <i class="nav-icon fas fa-box"></i>
+                            <p>Produtos</p>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Conteúdo Principal -->
+    <main class="app-main">
+        <div class="app-content-header">
+            <div class="container-fluid">
+                <div class="row align-items-center">
+                    <div class="col-sm-6">
+                        <h3 class="mb-0">Produtos e Estoque</h3>
+                    </div>
+                    <div class="col-sm-6 text-sm-end mt-2 mt-sm-0">
+                        <button type="button" class="btn btn-primary" onclick="abrirModalNovo()">
+                            <i class="bi bi-plus-circle me-1"></i> Novo Produto
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="app-content">
+            <div class="container-fluid">
+
+                <!-- Alertas de Feedback -->
+                <div class="alert alert-success alert-dismissible fade show" role="alert" th:if="${sucesso}">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    <span th:text="${sucesso}">Produto salvo com sucesso!</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                </div>
+
+                <div class="alert alert-danger alert-dismissible fade show" role="alert" th:if="${erro}">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <span th:text="${erro}">Erro ao excluir produto.</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                </div>
+
+                <!-- Tabela de Produtos -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="bi bi-list-ul me-1"></i> Catálogo Cadastrado
+                        </h3>
+                    </div>
+                    <div class="card-body table-responsive p-0">
+                        <table class="table table-hover table-striped align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Nome do Produto</th>
+                                    <th>Categoria</th>
+                                    <th class="text-end">Preço de Venda</th>
+                                    <th class="text-center">Estoque Atual</th>
+                                    <th class="text-center">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${#lists.isEmpty(produtos)}">
+                                    <td colspan="6" class="text-center text-muted py-4">
+                                        Nenhum produto cadastrado. Clique em <strong>Novo Produto</strong> para iniciar o estoque.
+                                    </td>
+                                </tr>
+                                <tr th:each="prod : ${produtos}">
+                                    <td th:text="${prod.id}">1</td>
+                                    <td class="fw-semibold" th:text="${prod.nome}">Cerveja Heineken 600ml</td>
+                                    <td>
+                                        <span class="badge text-bg-secondary" th:text="${prod.categoria}">Bebidas</span>
+                                    </td>
+                                    <td class="text-end fw-bold"
+                                        th:text="'R$ ' + ${#numbers.formatDecimal(prod.preco, 1, 'POINT', 2, 'COMMA')}">
+                                        R$ 16,00
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge"
+                                              th:classappend="${prod.estoque <= 5 ? 'text-bg-danger' : 'text-bg-success'}"
+                                              th:text="${prod.estoque} + ' un.'">
+                                            24 un.
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <!-- Botão Editar -->
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-primary me-1"
+                                                title="Editar Produto"
+                                                th:data-id="${prod.id}"
+                                                th:data-nome="${prod.nome}"
+                                                th:data-categoria="${prod.categoria}"
+                                                th:data-preco="${prod.preco}"
+                                                th:data-estoque="${prod.estoque}"
+                                                onclick="abrirModalEditar(this)">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+
+                                        <!-- Botão Excluir -->
+                                        <form th:action="@{/produtos/{id}/excluir(id=${prod.id})}"
+                                              method="post"
+                                              class="d-inline"
+                                              onsubmit="return confirm('Tem certeza que deseja excluir este produto?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Excluir Produto">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Modal Único: Cadastrar ou Editar Produto -->
+<div class="modal fade" id="modalProduto" tabindex="-1" aria-labelledby="modalProdutoLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form th:action="@{/produtos/salvar}" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalProdutoLabel">Novo Produto</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Campo oculto para ID (vazio = novo, preenchido = edição) -->
+                    <input type="hidden" id="produtoId" name="id">
+
+                    <div class="mb-3">
+                        <label for="nome" class="form-label">Nome do Produto</label>
+                        <input type="text" class="form-control" id="nome" name="nome"
+                               placeholder="Ex: Cerveja 600ml, Porção de Fritas..." required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="categoria" class="form-label">Categoria</label>
+                        <select class="form-select" id="categoria" name="categoria" required>
+                            <option value="Bebidas">Bebidas</option>
+                            <option value="Cervejas">Cervejas</option>
+                            <option value="Drinks">Drinks</option>
+                            <option value="Porções">Porções</option>
+                            <option value="Doses">Doses</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="preco" class="form-label">Preço (R$)</label>
+                            <input type="number" step="0.01" min="0.01" class="form-control" id="preco" name="preco"
+                                   placeholder="0.00" required>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="estoque" class="form-label">Quantidade em Estoque</label>
+                            <input type="number" min="0" class="form-control" id="estoque" name="estoque"
+                                   placeholder="0" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-lg me-1"></i> Salvar Produto
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts AdminLTE 4 -->
+<script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.10.1/browser/overlayscrollbars.browser.es6.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js"></script>
+<script th:src="@{/dist/js/adminlte.min.js}"></script>
+
+<!-- Script para controlar o Modal de Cadastro/Edição -->
+<script>
+    function abrirModalNovo() {
+        document.getElementById('modalProdutoLabel').innerText = 'Novo Produto';
+        document.getElementById('produtoId').value = '';
+        document.getElementById('nome').value = '';
+        document.getElementById('categoria').value = 'Bebidas';
+        document.getElementById('preco').value = '';
+        document.getElementById('estoque').value = '0';
+
+        const modal = new bootstrap.Modal(document.getElementById('modalProduto'));
+        modal.show();
+    }
+
+    function abrirModalEditar(botao) {
+        document.getElementById('modalProdutoLabel').innerText = 'Editar Produto';
+        document.getElementById('produtoId').value = botao.getAttribute('data-id');
+        document.getElementById('nome').value = botao.getAttribute('data-nome');
+        document.getElementById('categoria').value = botao.getAttribute('data-categoria');
+        document.getElementById('preco').value = botao.getAttribute('data-preco');
+        document.getElementById('estoque').value = botao.getAttribute('data-estoque');
+
+        const modal = new bootstrap.Modal(document.getElementById('modalProduto'));
+        modal.show();
+    }
+</script>
+</body>
+</html>

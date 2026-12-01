@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Comanda - ' + ${comanda.identificador}">Detalhes da Comanda</title>
+
+    <!-- Fontes e Ícones -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.10.1/styles/overlayscrollbars.min.css">
+
+    <!-- CSS do AdminLTE 4 (pasta dist) -->
+    <link rel="stylesheet" th:href="@{/dist/css/adminlte.min.css}">
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+
+<div class="app-wrapper">
+    <!-- Cabeçalho (Navbar) -->
+    <nav class="app-header navbar navbar-expand bg-body">
+        <div class="container-fluid">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
+                        <i class="bi bi-list"></i>
+                    </a>
+                </li>
+                <li class="nav-item d-none d-md-block">
+                    <a th:href="@{/comandas}" class="nav-link">
+                        <i class="bi bi-arrow-left me-1"></i> Voltar ao Painel
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Menu Lateral (Sidebar) -->
+    <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+        <div class="sidebar-brand">
+            <a th:href="@{/comandas}" class="brand-link">
+                <span class="brand-text fw-light">Sistema Bar</span>
+            </a>
+        </div>
+        <div class="sidebar-wrapper">
+            <nav class="mt-2">
+                <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="menu">
+                    <li class="nav-item">
+                        <a th:href="@{/comandas}" class="nav-link active">
+                            <i class="nav-icon fas fa-beer"></i>
+                            <p>Mesas e Comandas</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a th:href="@{/produtos}" class="nav-link">
+                            <i class="nav-icon fas fa-box"></i>
+                            <p>Produtos</p>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Conteúdo Principal -->
+    <main class="app-main">
+        <!-- Cabeçalho da Comanda -->
+        <div class="app-content-header">
+            <div class="container-fluid">
+                <div class="row align-items-center">
+                    <div class="col-sm-6">
+                        <h3 class="mb-0">
+                            <span th:text="${comanda.identificador}">Mesa 01</span>
+                            <span class="badge ms-2 fs-6"
+                                  th:classappend="${comanda.status.name() == 'ABERTA' ? 'text-bg-info' : (comanda.status.name() == 'PAGA' ? 'text-bg-success' : 'text-bg-danger')}"
+                                  th:text="${comanda.status.descricao}">
+                                Aberta
+                            </span>
+                        </h3>
+                        <small class="text-muted">
+                            Aberta em: <span th:text="${#temporals.format(comanda.dataAbertura, 'dd/MM/yyyy HH:mm')}">30/11/2026 20:00</span>
+                        </small>
+                    </div>
+                    <div class="col-sm-6 text-sm-end mt-2 mt-sm-0">
+                        <a th:href="@{/comandas}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i> Voltar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="app-content">
+            <div class="container-fluid">
+
+                <!-- Alerta de Erro (ex: Estoque insuficiente) -->
+                <div class="alert alert-danger alert-dismissible fade show" role="alert" th:if="${erro}">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <span th:text="${erro}">Erro ao processar operação.</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                </div>
+
+                <!-- Alerta de Sucesso -->
+                <div class="alert alert-success alert-dismissible fade show" role="alert" th:if="${sucesso}">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    <span th:text="${sucesso}">Operação realizada com sucesso!</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                </div>
+
+                <div class="row">
+                    <!-- Coluna Esquerda: Lançar Produto e Resumo Financeiro -->
+                    <div class="col-lg-4">
+                        
+                        <!-- Card: Adicionar Produto (exibe apenas se a comanda estiver ABERTA) -->
+                        <div class="card card-primary card-outline mb-4" th:if="${comanda.status.name() == 'ABERTA'}">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="bi bi-plus-circle me-1"></i> Lançar Pedido
+                                </h3>
+                            </div>
+                            <form th:action="@{/comandas/{id}/adicionar-item(id=${comanda.id})}" method="post">
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label for="produtoId" class="form-label">Produto</label>
+                                        <select class="form-select" id="produtoId" name="produtoId" required>
+                                            <option value="" disabled selected>Selecione um item...</option>
+                                            <option th:each="prod : ${produtos}"
+                                                    th:value="${prod.id}"
+                                                    th:disabled="${prod.estoque <= 0}"
+                                                    th:text="${prod.nome} + ' - R$ ' + ${#numbers.formatDecimal(prod.preco, 1, 'POINT', 2, 'COMMA')} + ' (Est: ' + ${prod.estoque} + ')'">
+                                                Cerveja 600ml - R$ 14,00 (Est: 20)
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="quantidade" class="form-label">Quantidade</label>
+                                        <input type="number" class="form-control" id="quantidade" name="quantidade" value="1" min="1" required>
+                                    </div>
+                                </div>
+                                <div class="card-footer d-grid">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-cart-plus me-1"></i> Adicionar à Comanda
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Card: Total da Conta e Fechamento -->
+                        <div class="card card-success card-outline mb-4">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="bi bi-cash-coin me-1"></i> Resumo da Conta
+                                </h3>
+                            </div>
+                            <div class="card-body text-center">
+                                <p class="text-muted mb-1">Total a Pagar</p>
+                                <h2 class="display-6 fw-bold text-success mb-0"
+                                    th:text="'R$ ' + ${#numbers.formatDecimal(comanda.valorTotal, 1, 'POINT', 2, 'COMMA')}">
+                                    R$ 0,00
+                                </h2>
+                            </div>
+                            <div class="card-footer d-grid gap-2" th:if="${comanda.status.name() == 'ABERTA'}">
+                                <!-- Aciona modal de confirmação -->
+                                <button type="button" class="btn btn-success btn-lg" data-bs-toggle="modal" data-bs-target="#modalFecharComanda">
+                                    <i class="bi bi-check2-circle me-1"></i> Fechar e Receber Conta
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Coluna Direita: Tabela de Itens Consumidos -->
+                    <div class="col-lg-8">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="bi bi-receipt me-1"></i> Itens Consumidos
+                                </h3>
+                            </div>
+                            <div class="card-body table-responsive p-0">
+                                <table class="table table-hover table-striped align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Produto</th>
+                                            <th class="text-center">Qtd.</th>
+                                            <th class="text-end">Preço Unit.</th>
+                                            <th class="text-end">Subtotal</th>
+                                            <th class="text-center" th:if="${comanda.status.name() == 'ABERTA'}">Ação</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:if="${#lists.isEmpty(comanda.itens)}">
+                                            <td colspan="5" class="text-center text-muted py-4">
+                                                Nenhum pedido lançado nesta comanda ainda.
+                                            </td>
+                                        </tr>
+                                        <tr th:each="item : ${comanda.itens}">
+                                            <td class="fw-semibold" th:text="${item.produto.nome}">Porção de Batata</td>
+                                            <td class="text-center">
+                                                <span class="badge text-bg-secondary" th:text="${item.quantidade}">2</span>
+                                            </td>
+                                            <td class="text-end"
+                                                th:text="'R$ ' + ${#numbers.formatDecimal(item.precoUnitario, 1, 'POINT', 2, 'COMMA')}">
+                                                R$ 25,00
+                                            </td>
+                                            <td class="text-end fw-bold"
+                                                th:text="'R$ ' + ${#numbers.formatDecimal(item.subtotal, 1, 'POINT', 2, 'COMMA')}">
+                                                R$ 50,00
+                                            </td>
+                                            <td class="text-center" th:if="${comanda.status.name() == 'ABERTA'}">
+                                                <form th:action="@{/comandas/{comandaId}/remover-item/{itemId}(comandaId=${comanda.id}, itemId=${item.id})}"
+                                                      method="post" class="d-inline">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Estornar item">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Modal de Confirmação de Fechamento -->
+<div class="modal fade" id="modalFecharComanda" tabindex="-1" aria-labelledby="modalFecharComandaLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form th:action="@{/comandas/{id}/fechar(id=${comanda.id})}" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalFecharComandaLabel">Confirmar Pagamento</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Deseja encerrar a <strong th:text="${comanda.identificador}">Mesa 01</strong> e confirmar o recebimento de:</p>
+                    <h3 class="text-center text-success fw-bold my-3"
+                        th:text="'R$ ' + ${#numbers.formatDecimal(comanda.valorTotal, 1, 'POINT', 2, 'COMMA')}">
+                        R$ 0,00
+                    </h3>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-lg me-1"></i> Confirmar Pagamento
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts AdminLTE 4 -->
+<script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.10.1/browser/overlayscrollbars.browser.es6.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js"></script>
+<script th:src="@{/dist/js/adminlte.min.js}"></script>
+</body>
+</html>

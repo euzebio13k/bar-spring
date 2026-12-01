@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'Cupom - ' + ${comanda.identificador}">Cupom da Comanda</title>
+    <style>
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            width: 80mm;
+            margin: 0 auto;
+            padding: 10px;
+            color: #000;
+            font-size: 12px;
+        }
+        .centro { text-align: center; }
+        .direita { text-align: right; }
+        .linha { border-top: 1px dashed #000; margin: 8px 0; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 3px 0; text-align: left; }
+        .total { font-size: 15px; font-weight: bold; }
+        
+        /* Oculta os botões na folha impressa */
+        @media print {
+            .no-print { display: none !important; }
+            body { width: 100%; margin: 0; padding: 0; }
+        }
+    </style>
+</head>
+<body onload="window.print()">
+
+    <div class="centro">
+        <strong>NOME DO SEU BAR</strong><br>
+        Comprovante de Consumo<br>
+        <span th:text="${#temporals.format(comanda.dataFechamento, 'dd/MM/yyyy HH:mm')}">01/12/2026 20:00</span>
+    </div>
+
+    <div class="linha"></div>
+
+    <div>
+        <strong>Mesa/Comanda:</strong> <span th:text="${comanda.identificador}">Mesa 01</span><br>
+        <strong>Comanda Nº:</strong> <span th:text="${comanda.id}">1</span>
+    </div>
+
+    <div class="linha"></div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th class="centro">Qtd</th>
+                <th class="direita">Unit.</th>
+                <th class="direita">Subt.</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="item : ${comanda.itens}">
+                <td th:text="${item.produto.nome}">Cerveja</td>
+                <td class="centro" th:text="${item.quantidade}">2</td>
+                <td class="direita" th:text="${#numbers.formatDecimal(item.precoUnitario, 1, 'POINT', 2, 'COMMA')}">10,00</td>
+                <td class="direita" th:text="${#numbers.formatDecimal(item.subtotal, 1, 'POINT', 2, 'COMMA')}">20,00</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="linha"></div>
+
+    <div class="direita total">
+        TOTAL A PAGAR: R$ <span th:text="${#numbers.formatDecimal(comanda.valorTotal, 1, 'POINT', 2, 'COMMA')}">20,00</span>
+    </div>
+
+    <div class="linha"></div>
+    <div class="centro">Obrigado pela preferência!</div>
+
+    <!-- Botões visíveis apenas na tela antes/depois de imprimir -->
+    <div class="no-print centro" style="margin-top: 20px;">
+        <button onclick="window.print()" style="padding: 8px 14px; cursor: pointer;">Imprimir Novamente</button>
+        <a th:href="@{/comandas}" style="margin-left: 10px; text-decoration: none; padding: 8px 14px; background: #333; color: #fff;">Voltar às Mesas</a>
+    </div>
+
+</body>
+</html>
