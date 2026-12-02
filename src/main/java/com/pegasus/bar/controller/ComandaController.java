@@ -2,6 +2,7 @@ package com.pegasus.bar.controller;
 
 import java.time.LocalDateTime;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,10 +12,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.pegasus.bar.model.Comanda;
+import com.pegasus.bar.model.Funcionario;
 import com.pegasus.bar.model.StatusComanda;
 import com.pegasus.bar.repository.ComandaRepository;
 import com.pegasus.bar.repository.ProdutoRepository;
 import com.pegasus.bar.service.ComandaService;
+import com.pegasus.bar.service.FinanceiroService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -26,6 +29,7 @@ public class ComandaController {
     private final ComandaRepository comandaRepository;
     private final ProdutoRepository produtoRepository;
     private final ComandaService comandaService;
+    private final FinanceiroService financeiroService;
 
     // Tela principal com o mapa de mesas/comandas abertas
     @GetMapping
@@ -47,13 +51,29 @@ public class ComandaController {
         comandaService.adicionarItem(id, produtoId, quantidade);
         return "redirect:/comandas/" + id;
     }
-
     @PostMapping("/{id}/fechar")
-    public String fecharComanda(@PathVariable Long id) {
-        comandaService.fecharComanda(id);
-        return "redirect:/comandas/" + id + "/cupom";
+    public String fecharComanda(@PathVariable Long id,
+                                @RequestParam(defaultValue = "DINHEIRO") String formaPagamento,
+                                @AuthenticationPrincipal Funcionario usuarioLogado) {
+        // 1. Fecha a comanda, calcula total e atualiza status/dataFechamento
+        Comanda comandaFechada = comandaService.fecharComanda(id);
+
+        // 2. Lança automaticamente como ENTRADA no módulo financeiro
+        financeiroService.registrarEntradaComanda(comandaFechada, formaPagamento, usuarioLogado);
+
+        // 3. Redireciona para o cupom imprimível passando a forma de pagamento escolhida
+        return "redirect:/comandas/" + id + "/cupom?pagamento=" + formaPagamento;
     }
 
+    @GetMapping("/{id}/cupom")
+    public String imprimirCupom(@PathVariable Long id,
+                                @RequestParam(required = false, defaultValue = "DINHEIRO") String pagamento,
+                                Model model) {
+        Comanda comanda = comandaService.buscarPorId(id);
+        model.addAttribute("comanda", comanda);
+        model.addAttribute("formaPagamento", pagamento);
+        return "comandas/cupom";
+    }
     @PostMapping("/abrir")
     public String abrirComanda(@RequestParam String identificador) {
         Comanda novaComanda = new Comanda();
@@ -68,10 +88,4 @@ public class ComandaController {
         return "redirect:/comandas";
     }
 
-    @GetMapping("/{id}/cupom")
-    public String imprimirCupom(@PathVariable Long id, Model model) {
-        Comanda comanda = comandaService.buscarPorId(id); // Garanta que traga os itens carregados
-        model.addAttribute("comanda", comanda);
-        return "comandas/cupom";
-    }
 }

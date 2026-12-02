@@ -67,14 +67,16 @@
     <div class="direita total">
         TOTAL A PAGAR: R$ <span th:text="${#numbers.formatDecimal(comanda.valorTotal, 1, 'POINT', 2, 'COMMA')}">20,00</span>
     </div>
-
+    <div class="direita">
+        <strong>Forma de Pagamento:</strong> <span th:text="${formaPagamento}">PIX</span>
+    </div>
     <div class="linha"></div>
     <div class="centro">Obrigado pela preferência!</div>
 
     <!-- Botões visíveis apenas na tela antes/depois de imprimir -->
     <div class="no-print centro" style="margin-top: 20px;">
-        <button onclick="window.print()" style="padding: 8px 14px; cursor: pointer;">Imprimir Novamente</button>
-        <a th:href="@{/comandas}" style="margin-left: 10px; text-decoration: none; padding: 8px 14px; background: #333; color: #fff;">Voltar às Mesas</a>
+        <button onclick="window.print()" style="padding: 4px 7px; cursor: pointer;">Imprimir Novamente</button>
+        <a th:href="@{/comandas}" style="margin-left: 10px; text-decoration: none; padding: 6px 10px; background: #333; color: #fff;">Voltar às Mesas</a>
     </div>
 
 </body>

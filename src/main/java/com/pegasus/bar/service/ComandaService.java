@@ -48,11 +48,11 @@ public class ComandaService {
     }
 
     @Transactional
-    public void fecharComanda(Long comandaId) {
+    public Comanda fecharComanda(Long comandaId) {
         Comanda comanda = comandaRepository.findById(comandaId).orElseThrow();
         comanda.setStatus(StatusComanda.PAGA);
         comanda.setDataFechamento(LocalDateTime.now());
-        comandaRepository.save(comanda);
+        return comandaRepository.save(comanda);
     }
 
     @Transactional

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Sistema Bar</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0-beta2/dist/css/adminlte.min.css">
+</head>
+<body class="login-page bg-body-secondary">
+<div class="login-box">
+    <div class="card card-outline card-primary">
+        <div class="card-header text-center">
+            <h3><b>Sistema</b> Bar</h3>
+        </div>
+        <div class="card-body">
+            <div th:if="${param.error}" class="alert alert-danger py-2">Usuário ou senha inválidos.</div>
+            <div th:if="${param.logout}" class="alert alert-info py-2">Sessão encerrada com sucesso.</div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="mb-3">
+                    <input type="text" name="username" class="form-control" placeholder="Usuário" required autofocus>
+                </div>
+                <div class="mb-3">
+                    <input type="password" name="password" class="form-control" placeholder="Senha" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Entrar</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>
