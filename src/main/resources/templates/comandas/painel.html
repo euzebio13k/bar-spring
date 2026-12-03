@@ -22,46 +22,9 @@
 
 <div class="app-wrapper">
     <!-- Cabeçalho (Navbar) -->
-    <!-- Importa o Menu Padrão -->
     <header th:replace="~{/template :: cabecalho}"></header>
     <!-- Menu Lateral (Sidebar) -->
-    <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
-        <div class="sidebar-brand">
-            <a th:href="@{/comandas}" class="brand-link">
-                <span class="brand-text fw-light">Sistema Bar</span>
-            </a>
-        </div>
-        <div class="sidebar-wrapper">
-            <nav class="mt-2">
-                <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="menu">
-                    <li class="nav-item">
-                        <a th:href="@{/comandas}" class="nav-link active">
-                            <i class="nav-icon fas fa-beer"></i>
-                            <p>Mesas e Comandas</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a th:href="@{/produtos}" class="nav-link">
-                            <i class="nav-icon fas fa-box"></i>
-                            <p>Produtos</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a th:href="@{/funcionarios}" class="nav-link">
-                            <i class="nav-icon fas fa-user"></i>
-                            <p>Funcionários</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a th:href="@{/financeiro}" class="nav-link">
-                            <i class="nav-icon fas fa-dollar-sign"></i>
-                            <p>Financeiro</p>
-                        </a>
-                    </li>
-                </ul>
-            </nav>
-        </div>
-    </aside>
+    <aside th:replace="~{/template :: menu}"></aside>
 
     <!-- Conteúdo Principal -->
     <main class="app-main">

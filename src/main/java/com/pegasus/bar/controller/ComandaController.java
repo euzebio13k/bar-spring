@@ -31,6 +31,10 @@ public class ComandaController {
     private final ComandaService comandaService;
     private final FinanceiroService financeiroService;
 
+    @GetMapping("/home")
+    public String home(Model model) {
+        return "template"; // template.html
+    }
     // Tela principal com o mapa de mesas/comandas abertas
     @GetMapping
     public String listarComandas(Model model) {

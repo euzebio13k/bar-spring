@@ -1,7 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
-      lang="pt-BR">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,89 +12,95 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <!-- 2. OverlayScrollbars (barra de rolagem do menu lateral) -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.10.1/styles/overlayscrollbars.min.css">
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.10.1/styles/overlayscrollbars.min.css">
 
     <!-- 3. CSS local do AdminLTE 4 (já inclui Bootstrap 5 compilado) -->
     <link rel="stylesheet" th:href="@{dist/css/adminlte.min.css}">
 </head>
+
 <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
     <!-- FRAGMENTO DO MENU / NAVEGAÇÃO -->
-    <header th:fragment="cabecalho">
-    <!-- Cabeçalho (Navbar) -->
-    <nav class="app-header navbar navbar-expand bg-body">
-        <div class="container-fluid">
-            <ul class="navbar-nav">
-                <li class="nav-item">
-                    <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
-                        <i class="bi bi-list"></i>
-                    </a>
-                </li>
-            </ul>
-            <ul class="navbar-nav ms-auto align-items-center" sec:authorize="isAuthenticated()">
-                <li class="nav-item me-3">
-                    <span class="nav-link">
-                        Olá, <strong sec:authentication="principal.nome">Usuário</strong>
-                        (<span sec:authentication="principal.cargo">CARGO</span>)
-                    </span>
-                </li>
-                <li class="nav-item">
-                    <form th:action="@{/logout}" method="post" class="d-inline">
-                        <button type="submit" class="btn btn-outline-danger btn-sm">Sair</button>
-                    </form>
-                </li>
-            </ul>
-        </div>
-    </nav>
-    </header>
+        <!-- FRAGMENTO DO CABEÇALHO (sem a tag <header> por fora) -->
+<nav th:fragment="cabecalho" class="app-header navbar navbar-expand bg-body">
+    <div class="container-fluid">
+        <ul class="navbar-nav">
+            <li class="nav-item">
+                <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
+                    <i class="bi bi-list"></i>
+                </a>
+            </li>
+        </ul>
+        <ul class="navbar-nav ms-auto align-items-center" sec:authorize="isAuthenticated()">
+            <!-- Esconde a saudação completa em telas muito pequenas (aparece a partir de tablet/md) -->
+            <li class="nav-item me-2 me-md-3 d-none d-md-block">
+                <span class="nav-link py-0">
+                    Olá, <strong sec:authentication="principal.nome">Usuário</strong>
+                    (<span sec:authentication="principal.cargo">CARGO</span>)
+                </span>
+            </li>
+            <li class="nav-item d-flex align-items-center gap-1">
+                <a th:href="@{/comandas}" class="btn btn-secondary btn-sm text-nowrap">
+                    <i class="bi bi-grid-fill d-sm-none"></i>
+                    <span class="d-none d-sm-inline">Voltar às Mesas</span>
+                </a>
+                <form th:action="@{/logout}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-outline-danger btn-sm text-nowrap">Sair</button>
+                </form>
+            </li>
+        </ul>
+    </div>
+</nav>
     <!-- FRAGMENTO DO MENU / NAVEGAÇÃO -->
-    <div th:fragment="menu">
-        
+   
         <!-- Menu Lateral (Sidebar) -->
-    <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
-        <div class="sidebar-brand">
-            <a th:href="@{/comandas}" class="brand-link">
-                <span class="brand-text fw-light">Sistema Bar</span>
-            </a>
-        </div>
-        <div class="sidebar-wrapper">
-            <nav class="mt-2">
-                <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="menu">
-                    <li class="nav-item">
-                        <a th:href="@{/comandas}" class="nav-link active">
-                            <i class="nav-icon fas fa-beer"></i>
-                            <p>Mesas e Comandas</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a th:href="@{/produtos}" class="nav-link">
-                            <i class="nav-icon fas fa-box"></i>
-                            <p>Produtos</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a th:href="@{/funcionarios}" class="nav-link">
-                            <i class="nav-icon fas fa-user"></i>
-                            <p>Funcionários</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a th:href="@{/financeiro}" class="nav-link">
-                            <i class="nav-icon fas fa-dollar-sign"></i>
-                            <p>Financeiro</p>
-                        </a>
-                    </li>
-                </ul>
-            </nav>
-        </div>
-    </aside>
+        <aside th:fragment="menu" class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+            <div class="sidebar-brand">
+                <a th:href="@{/comandas}" class="brand-link">
+                    <span class="brand-text fw-light">Sistema Bar</span>
+                </a>
+            </div>
+            <div class="sidebar-wrapper">
+                <nav class="mt-2">
+                    <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="menu">
+                        <li class="nav-item">
+                            <a th:href="@{/comandas}" class="nav-link active">
+                                <i class="nav-icon fas fa-beer"></i>
+                                <p>Mesas e Comandas</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a th:href="@{/produtos}" class="nav-link">
+                                <i class="nav-icon fas fa-box"></i>
+                                <p>Produtos</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a th:href="@{/funcionarios}" class="nav-link">
+                                <i class="nav-icon fas fa-user"></i>
+                                <p>Funcionários</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a th:href="@{/financeiro}" class="nav-link">
+                                <i class="nav-icon fas fa-dollar-sign"></i>
+                                <p>Financeiro</p>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </aside>
 
-</div>
+   
 
     <!-- FRAGMENTO DO RODAPÉ -->
-    <footer th:fragment="rodape" class="footer bg-secondary mt-auto py-3 border-top text-center text-white fixed-bottom">
+    <footer th:fragment="rodape"
+        class="footer bg-secondary mt-auto py-3 border-top text-center text-white fixed-bottom">
         <div class="container">
             <small>&copy; 2026 Consultório Odontológico OdontoSys - Todos os direitos reservados.</small>
         </div>
     </footer>
 </body>
+
 </html>

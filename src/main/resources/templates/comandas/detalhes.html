@@ -21,50 +21,11 @@
 
     <div class="app-wrapper">
         <!-- Cabeçalho (Navbar) -->
-        <nav class="app-header navbar navbar-expand bg-body">
-            <div class="container-fluid">
-                <ul class="navbar-nav">
-                    <li class="nav-item">
-                        <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
-                            <i class="bi bi-list"></i>
-                        </a>
-                    </li>
-                    <li class="nav-item d-none d-md-block">
-                        <a th:href="@{/comandas}" class="nav-link">
-                            <i class="bi bi-arrow-left me-1"></i> Voltar ao Painel
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </nav>
+    <header th:replace="~{/template :: cabecalho}"></header>
+    <!-- Menu Lateral (Sidebar) -->
+    <aside th:replace="~{/template :: menu}"></aside>
 
-        <!-- Menu Lateral (Sidebar) -->
-        <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
-            <div class="sidebar-brand">
-                <a th:href="@{/comandas}" class="brand-link">
-                    <span class="brand-text fw-light">Sistema Bar</span>
-                </a>
-            </div>
-            <div class="sidebar-wrapper">
-                <nav class="mt-2">
-                    <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="menu">
-                        <li class="nav-item">
-                            <a th:href="@{/comandas}" class="nav-link active">
-                                <i class="nav-icon fas fa-beer"></i>
-                                <p>Mesas e Comandas</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a th:href="@{/produtos}" class="nav-link">
-                                <i class="nav-icon fas fa-box"></i>
-                                <p>Produtos</p>
-                            </a>
-                        </li>
-                    </ul>
-                </nav>
-            </div>
-        </aside>
-
+       
         <!-- Conteúdo Principal -->
         <main class="app-main">
 
